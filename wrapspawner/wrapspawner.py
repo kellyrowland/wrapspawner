@@ -91,6 +91,10 @@ class WrapSpawner(Spawner):
             )
             for trait in common_traits:
                 directional_link((self, trait), (self.child_spawner, trait))
+
+            # trigger getter for child server property, is there a better fix?
+#           _ = self.child_spawner.server
+
         return self.child_spawner
 
     def load_child_class(self, state):
@@ -151,15 +155,61 @@ class WrapSpawner(Spawner):
 
     @property
     def server(self):
-        if not self.child_spawner:
-            self.construct_child()
-        return self.child_spawner.server
+
+        if self.child_spawner:
+            self.log.debug(
+                "server get %s %s %s %s %s %s",
+                self,
+                self.ip,
+                self.port,
+                self.child_spawner,
+                self.child_spawner.ip,
+                self.child_spawner.port,
+            )
+        else:
+            self.log.debug(
+                "server get %s %s %s %s",
+                self,
+                self.ip,
+                self.port,
+                self.child_spawner
+            )
+
+        # try to make this pass through to see why _ works
+        return super().server
+
+#       if not self.child_spawner:
+#           self.construct_child()
+#       return self.child_spawner.server
 
     @server.setter
     def server(self, server):
-        if not self.child_spawner:
-            self.construct_child()
-        self.child_spawner.server = server
+
+        if self.child_spawner:
+            self.log.debug(
+                "server set %s %s %s %s %s %s",
+                self,
+                self.ip,
+                self.port,
+                self.child_spawner,
+                self.child_spawner.ip,
+                self.child_spawner.port,
+            )
+        else:
+            self.log.debug(
+                "server set %s %s %s %s",
+                self,
+                self.ip,
+                self.port,
+                self.child_spawner
+            )
+
+        # try to make this pass through to see why _ works
+        super(WrapSpawner, self.__class__).server.fset(self, server)
+
+#       if not self.child_spawner:
+#           self.construct_child()
+#       self.child_spawner.server = server
 
 
 class ProfilesSpawner(WrapSpawner):
